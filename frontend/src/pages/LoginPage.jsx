@@ -153,6 +153,44 @@ const LoginPage = () => {
               : "Register as Patient"}
           </button>
         </form>
+
+        {mode === "login" && (
+          <div className="demo-accounts">
+            <p className="demo-title">Demo Accounts (Click to Fill)</p>
+            <div className="demo-buttons">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setEmail("patient@medislot.com");
+                  setPassword("Patient@123");
+                }}
+              >
+                Patient
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setEmail("doctor@medislot.com");
+                  setPassword("Doctor@123");
+                }}
+              >
+                Doctor
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setEmail("admin@medislot.com");
+                  setPassword("Admin@123");
+                }}
+              >
+                Admin
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

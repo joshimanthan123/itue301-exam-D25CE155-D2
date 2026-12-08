@@ -23,6 +23,13 @@ const seedUsers = async () => {
         password: await bcrypt.hash("Doctor@123", 10),
         phone: "9876543211",
         role: "doctor"
+      },
+      {
+        name: "Clinic Admin",
+        email: "admin@medislot.com",
+        password: await bcrypt.hash("Admin@123", 10),
+        phone: "9876543212",
+        role: "admin"
       }
     ];
 

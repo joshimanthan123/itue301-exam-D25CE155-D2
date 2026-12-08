@@ -171,6 +171,7 @@ Created via `backend/scripts/seedUsers.js`:
 |---|---|---|
 | Patient | `patient@medislot.com` | `Patient@123` |
 | Doctor | `doctor@medislot.com` | `Doctor@123` |
+| Admin | `admin@medislot.com` | `Admin@123` |
 
 ---
 

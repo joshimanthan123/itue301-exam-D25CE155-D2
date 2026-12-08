@@ -1,5 +1,16 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  Stethoscope,
+  Calendar,
+  Clock,
+  Building2,
+  Video,
+  CheckCircle2,
+  AlertCircle,
+  Loader2
+} from "lucide-react";
 import { getDoctors, bookAppointment } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -96,30 +107,54 @@ const BookAppointmentPage = () => {
   const todayStr = new Date().toISOString().split("T")[0];
 
   return (
-    <div className="page-container">
+    <motion.div
+      className="page-container"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+    >
       <div className="page-header">
         <div>
           <h1 className="page-title">Book Appointment</h1>
           <p className="page-subtitle">
-            Schedule an in-person or video consultation with our clinic specialists
+            Choose your specialist, preferred date, morning slot, and consultation mode
           </p>
         </div>
       </div>
 
-      <div className="card" style={{ maxWidth: "620px" }}>
-        {error && <div className="alert alert-error">{error}</div>}
-        {bookedNo && (
-          <div className="alert alert-success">
-            Appointment confirmed! Your appointment number is <strong>{bookedNo}</strong>.
-          </div>
-        )}
+      {error && (
+        <div className="alert alert-error">
+          <AlertCircle size={18} />
+          <span>{error}</span>
+        </div>
+      )}
 
-        {loadingDoctors ? (
-          <div className="loading-state">Loading available doctors...</div>
-        ) : (
-          <form className="form-grid" onSubmit={handleSubmit}>
+      {bookedNo && (
+        <motion.div
+          className="alert alert-success"
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <CheckCircle2 size={18} />
+          <span>
+            Appointment confirmed! Your appointment number is <strong>{bookedNo}</strong>.
+          </span>
+        </motion.div>
+      )}
+
+      {loadingDoctors ? (
+        <div className="skeleton-grid">
+          <div className="skeleton-card" />
+          <div className="skeleton-card" />
+        </div>
+      ) : (
+        <form className="booking-layout" onSubmit={handleSubmit}>
+          <div className="card form-grid">
             <div className="form-group">
-              <label htmlFor="doctor">Select Doctor</label>
+              <label htmlFor="doctor">
+                <Stethoscope size={14} style={{ marginRight: "5px", verticalAlign: "-2px" }} />
+                Select Doctor
+              </label>
               <select
                 id="doctor"
                 className="form-control"
@@ -138,7 +173,10 @@ const BookAppointmentPage = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="date">Appointment Date</label>
+              <label htmlFor="date">
+                <Calendar size={14} style={{ marginRight: "5px", verticalAlign: "-2px" }} />
+                Appointment Date
+              </label>
               <input
                 id="date"
                 type="date"
@@ -151,20 +189,23 @@ const BookAppointmentPage = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="timeSlot">Time Slot</label>
-              <select
-                id="timeSlot"
-                className="form-control"
-                value={timeSlot}
-                onChange={(e) => setTimeSlot(e.target.value)}
-                required
-              >
+              <label>
+                <Clock size={14} style={{ marginRight: "5px", verticalAlign: "-2px" }} />
+                Select Time Slot
+              </label>
+              <div className="slots-grid">
                 {ALLOWED_TIME_SLOTS.map((slot) => (
-                  <option key={slot} value={slot}>
+                  <motion.button
+                    key={slot}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    className={`slot-btn ${timeSlot === slot ? "selected" : ""}`}
+                    onClick={() => setTimeSlot(slot)}
+                  >
                     {slot}
-                  </option>
+                  </motion.button>
                 ))}
-              </select>
+              </div>
             </div>
 
             <div className="form-group">
@@ -180,6 +221,7 @@ const BookAppointmentPage = () => {
                     checked={visitType === "in-person"}
                     onChange={(e) => setVisitType(e.target.value)}
                   />
+                  <Building2 size={16} />
                   <span>In-Person (100%)</span>
                 </label>
                 <label
@@ -192,27 +234,64 @@ const BookAppointmentPage = () => {
                     checked={visitType === "video"}
                     onChange={(e) => setVisitType(e.target.value)}
                   />
+                  <Video size={16} />
                   <span>Video Call (20% Off)</span>
                 </label>
               </div>
             </div>
+          </div>
+
+          <div className="card summary-card">
+            <h2 style={{ fontSize: "1.15rem", fontWeight: 700, marginBottom: "0.85rem" }}>
+              Booking Summary
+            </h2>
+
+            <div className="summary-row">
+              <span style={{ color: "var(--muted)" }}>Doctor</span>
+              <strong>{selectedDoctor ? selectedDoctor.name : "Not selected"}</strong>
+            </div>
+            <div className="summary-row">
+              <span style={{ color: "var(--muted)" }}>Specialization</span>
+              <span>{selectedDoctor ? selectedDoctor.specialization : "—"}</span>
+            </div>
+            <div className="summary-row">
+              <span style={{ color: "var(--muted)" }}>Date</span>
+              <span>{date}</span>
+            </div>
+            <div className="summary-row">
+              <span style={{ color: "var(--muted)" }}>Time Slot</span>
+              <span>{timeSlot}</span>
+            </div>
+            <div className="summary-row">
+              <span style={{ color: "var(--muted)" }}>Visit Mode</span>
+              <span style={{ textTransform: "capitalize" }}>{visitType}</span>
+            </div>
 
             <div className="fee-banner">
-              <span>Payable Consultation Fee</span>
+              <span>Payable Fee</span>
               <strong>₹{payableFee}</strong>
             </div>
 
-            <button
+            <motion.button
               type="submit"
+              whileTap={{ scale: 0.98 }}
               className="btn btn-primary"
+              style={{ width: "100%", marginTop: "1.1rem" }}
               disabled={submitting || !doctorId}
             >
-              {submitting ? "Booking..." : "Confirm Appointment"}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+              {submitting ? (
+                <>
+                  <Loader2 size={17} style={{ animation: "spin 1s linear infinite" }} />
+                  Booking...
+                </>
+              ) : (
+                "Confirm Appointment"
+              )}
+            </motion.button>
+          </div>
+        </form>
+      )}
+    </motion.div>
   );
 };
 

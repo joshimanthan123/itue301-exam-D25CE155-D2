@@ -1,3 +1,6 @@
+import { motion } from "framer-motion";
+import { Calendar, Clock, Video, Building2, IndianRupee, XCircle } from "lucide-react";
+
 const STATUS_COLORS = {
   booked: { bg: "#dbeafe", text: "#1d4ed8", border: "#93c5fd" },
   "checked-in": { bg: "#ccfbf1", text: "#0f766e", border: "#5eead4" },
@@ -29,14 +32,24 @@ const AppointmentCard = ({
   const badgeStyle = STATUS_COLORS[status] || STATUS_COLORS.cancelled;
 
   return (
-    <article className="appointment-card">
+    <motion.article
+      className="appointment-card"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+    >
       <div className="card-header">
         <div>
           <span className="appointment-no">{appointmentNo}</span>
           <h3 className="doctor-name">{doctorName}</h3>
         </div>
         <div className="badge-group">
-          {visitType === "video" && <span className="video-tag">VIDEO</span>}
+          {visitType === "video" && (
+            <span className="video-tag">
+              <Video size={11} style={{ marginRight: "3px", verticalAlign: "-1px" }} />
+              VIDEO
+            </span>
+          )}
           <span
             className="status-badge"
             style={{
@@ -52,37 +65,55 @@ const AppointmentCard = ({
 
       <div className="card-details">
         <div className="detail-item">
-          <span className="detail-label">Date</span>
+          <span className="detail-label">
+            <Calendar size={12} style={{ marginRight: "4px", verticalAlign: "-1px" }} />
+            Date
+          </span>
           <span className="detail-value">{formatDateDDMMYYYY(date)}</span>
         </div>
         <div className="detail-item">
-          <span className="detail-label">Time Slot</span>
+          <span className="detail-label">
+            <Clock size={12} style={{ marginRight: "4px", verticalAlign: "-1px" }} />
+            Time Slot
+          </span>
           <span className="detail-value">{timeSlot}</span>
         </div>
         <div className="detail-item">
-          <span className="detail-label">Visit Type</span>
+          <span className="detail-label">
+            {visitType === "video" ? (
+              <Video size={12} style={{ marginRight: "4px", verticalAlign: "-1px" }} />
+            ) : (
+              <Building2 size={12} style={{ marginRight: "4px", verticalAlign: "-1px" }} />
+            )}
+            Visit Type
+          </span>
           <span className="detail-value" style={{ textTransform: "capitalize" }}>
             {visitType}
           </span>
         </div>
         <div className="detail-item">
-          <span className="detail-label">Consultation Fee</span>
+          <span className="detail-label">
+            <IndianRupee size={12} style={{ marginRight: "2px", verticalAlign: "-1px" }} />
+            Consultation Fee
+          </span>
           <span className="detail-value fee-value">₹{fee}</span>
         </div>
       </div>
 
       {status === "booked" && typeof onCancel === "function" && (
         <div className="card-footer">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             className="btn btn-danger btn-sm"
             onClick={() => onCancel(appointmentNo)}
           >
+            <XCircle size={15} />
             Cancel Appointment
-          </button>
+          </motion.button>
         </div>
       )}
-    </article>
+    </motion.article>
   );
 };
 

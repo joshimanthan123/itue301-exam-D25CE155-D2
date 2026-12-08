@@ -18,3 +18,10 @@ frontend/build/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+node_modules/
+.env
+dist/
+build/
+coverage/
+.DS_Store

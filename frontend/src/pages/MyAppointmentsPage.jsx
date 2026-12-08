@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { getMyAppointments, cancelAppointment } from "../services/api";
+import { getMyAppointments, getAllAppointments, cancelAppointment } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import AppointmentCard from "../components/AppointmentCard";
 
@@ -24,7 +24,7 @@ const MyAppointmentsPage = () => {
   const [statusFilter, setStatusFilter] = useState("All");
   const [visitTypeFilter, setVisitTypeFilter] = useState("All");
 
-  const { token, logout } = useAuth();
+  const { token, role, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleUnauthorized = useCallback(() => {
@@ -39,7 +39,10 @@ const MyAppointmentsPage = () => {
       setLoading(true);
       setError("");
       try {
-        const data = await getMyAppointments(token, handleUnauthorized);
+        const data =
+          role === "admin"
+            ? await getAllAppointments(token, handleUnauthorized)
+            : await getMyAppointments(token, handleUnauthorized);
         if (active) {
           setAppointments(data.appointments || []);
         }
@@ -56,7 +59,7 @@ const MyAppointmentsPage = () => {
     return () => {
       active = false;
     };
-  }, [token, handleUnauthorized]);
+  }, [token, role, handleUnauthorized]);
 
   const handleCancel = async (appointmentNo) => {
     const target = appointments.find((apt) => apt.appointmentNo === appointmentNo);

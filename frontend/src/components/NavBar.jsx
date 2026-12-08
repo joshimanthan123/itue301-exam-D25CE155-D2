@@ -27,6 +27,13 @@ const NavBar = () => {
               >
                 Doctor Panel
               </NavLink>
+            ) : role === "admin" ? (
+              <NavLink
+                to="/my-appointments"
+                className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+              >
+                All Appointments
+              </NavLink>
             ) : (
               <>
                 <NavLink
